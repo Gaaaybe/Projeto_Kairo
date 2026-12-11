@@ -3,37 +3,161 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1115">
+  <meta name="theme-color" content="#0b0e14">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <title>Kairo</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-  <header>
-    <h1>Kairo</h1>
-    <label class="voz"><input type="checkbox" id="falar"> resposta falada</label>
-    <button id="sair" title="Trocar token">⚙</button>
-  </header>
+<body data-state="idle">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-orb" aria-hidden="true">
+          <span class="orb-bars"><i></i><i></i><i></i></span>
+        </span>
+        <div class="brand-text">
+          <h1>Kairo</h1>
+          <span id="status-label" class="status-label">online</span>
+        </div>
+      </div>
 
-  <section id="top3" hidden>
-    <h2>Top 3 de hoje</h2>
-    <ul id="top3-lista"></ul>
-  </section>
+      <nav class="tabs" role="tablist" aria-label="Seções">
+        <button class="tab active" data-tab="chat" role="tab" aria-selected="true">Chat</button>
+        <button class="tab" data-tab="kanban" role="tab" aria-selected="false">Kanban</button>
+        <button class="tab" data-tab="regras" role="tab" aria-selected="false">Regras</button>
+      </nav>
 
-  <main id="chat" aria-live="polite"></main>
+      <div class="top-actions">
+        <button id="btn-voz" class="icon-btn" title="Resposta falada automática" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span class="hide-sm">Voz</span>
+        </button>
+        <button id="sair" class="icon-btn icon-only" title="Trocar token de acesso">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
 
-  <form id="form">
-    <input id="texto" type="text" placeholder="Fale com o Kairo…" autocomplete="off">
-    <button type="button" id="mic" title="Gravar áudio">🎤</button>
-    <button type="submit" id="enviar">➤</button>
-  </form>
+    <!-- ABA: CHAT -->
+    <section id="view-chat" class="view active">
+      <div id="top3" class="top3-card" hidden>
+        <button id="top3-toggle" class="top3-head" type="button" aria-expanded="true">
+          <span class="top3-title">Foco de hoje</span>
+          <span id="top3-count" class="pill">0</span>
+          <svg class="chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <ul id="top3-lista" class="top3-list"></ul>
+      </div>
 
-  <div id="gravar-overlay" hidden>
-    <button id="gravar-grande">🎤<span>Toque para falar</span></button>
+      <main id="chat" class="chat-feed" aria-live="polite"></main>
+
+      <div class="composer-wrap">
+        <form id="form" class="composer">
+          <input id="texto" type="text" placeholder="Fale ou digite para o Kairo…" autocomplete="off">
+          <button type="button" id="mic" class="btn-round btn-mic" title="Gravar áudio">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button type="submit" id="enviar" class="btn-round btn-send" title="Enviar">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+
+        <div id="rec-bar" class="rec-bar" hidden>
+          <button type="button" id="rec-cancel" class="btn-round btn-cancel" title="Cancelar gravação">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <div class="rec-status">
+            <span class="rec-dot"></span>
+            <span id="rec-tempo">0:00</span>
+            <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="rec-hint">Ouvindo…</span>
+          </div>
+          <button type="button" id="rec-send" class="btn-round btn-send" title="Enviar áudio">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: KANBAN -->
+    <section id="view-kanban" class="view" hidden>
+      <div class="view-toolbar">
+        <h2>Quadro Kanban</h2>
+        <button id="kanban-refresh" class="btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Atualizar</span>
+        </button>
+      </div>
+      <div id="kanban-board" class="kanban-board">
+        <div class="kanban-col" data-col="hoje">
+          <div class="col-head"><span>Hoje</span><span class="pill" id="cnt-hoje">0</span></div>
+          <div class="col-cards" id="col-hoje"></div>
+        </div>
+        <div class="kanban-col" data-col="semana">
+          <div class="col-head"><span>Esta Semana</span><span class="pill" id="cnt-semana">0</span></div>
+          <div class="col-cards" id="col-semana"></div>
+        </div>
+        <div class="kanban-col" data-col="backlog">
+          <div class="col-head"><span>Backlog</span><span class="pill" id="cnt-backlog">0</span></div>
+          <div class="col-cards" id="col-backlog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: REGRAS -->
+    <section id="view-regras" class="view" hidden>
+      <div class="view-toolbar">
+        <h2>Memória Viva</h2>
+        <button id="regra-nova" class="btn-primary" type="button">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nova regra</span>
+        </button>
+      </div>
+      <div id="regras-lista" class="regras-grid"></div>
+    </section>
   </div>
 
+  <!-- MODAL: EDITAR / NOVA REGRA -->
+  <div id="modal-regra" class="modal-backdrop" hidden>
+    <form id="form-regra" class="modal">
+      <h3 id="modal-regra-titulo">Nova regra</h3>
+      <label>
+        <span>ID (slug sem espaços)</span>
+        <input id="r-id" type="text" required placeholder="ex: limite_foco">
+      </label>
+      <label>
+        <span>Categoria</span>
+        <select id="r-cat">
+          <option value="horario">horario</option>
+          <option value="limite">limite</option>
+          <option value="habito">habito</option>
+          <option value="bloqueio">bloqueio</option>
+          <option value="geral">geral</option>
+        </select>
+      </label>
+      <label>
+        <span>Valor (JSON)</span>
+        <textarea id="r-val" rows="5" required placeholder='{"regra":"..."}'></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="r-cancel" class="btn-ghost">Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- OVERLAY: ATALHO /?gravar=1 -->
+  <div id="gravar-overlay" class="overlay" hidden>
+    <button id="gravar-grande" type="button">
+      <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      <span>Toque para falar</span>
+    </button>
+    <button id="gravar-fechar" class="btn-ghost" type="button">Abrir chat</button>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
   <script src="/app.js"></script>
 </body>
 </html>

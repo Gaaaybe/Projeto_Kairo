@@ -4,6 +4,8 @@ compatibility_date = "2025-09-01"
 
 [vars]
 GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts"
+GEMINI_TTS_VOICE = "Aoede"
 APP_URL = "https://kairo.gabe-kairo.workers.dev"
 
 [assets]

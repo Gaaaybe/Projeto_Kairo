@@ -1,3 +1,4 @@
+import { formatarDueLocal } from "../time";
 import type { Task } from "../todoist";
 import { registrar, type Tool } from "./ctx";
 
@@ -46,7 +47,7 @@ const resumo = (t: Task) => ({
   conteudo: t.content,
   projeto_id: t.project_id,
   labels: t.labels,
-  due: t.due?.date ?? null,
+  due: formatarDueLocal(t.due?.date),
   recorrente: t.due?.is_recurring ?? false,
   deadline: t.deadline?.date ?? null,
   duracao_min: t.duration?.amount ?? null,

@@ -30,3 +30,19 @@ export function somarDias(data: string, dias: number): string {
 export function agoraIso(): string {
   return new Date().toISOString();
 }
+
+/** Converte due.date da API do Todoist (que vem em UTC quando tem hora, ex. ...T21:00:00Z) para America/Fortaleza. */
+export function formatarDueLocal(dueDate?: string | null): string | null {
+  if (!dueDate) return null;
+  if (!dueDate.includes("T")) return dueDate;
+  const d = new Date(dueDate);
+  if (Number.isNaN(d.getTime())) return dueDate;
+  const data = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+  const hora = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+  return `${data}T${hora}`;
+}

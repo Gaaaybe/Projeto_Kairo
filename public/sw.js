@@ -1,5 +1,5 @@
 // Service worker minimo: cache do shell (network-first). Nunca cacheia /api.
-const CACHE = "kairo-v2";
+const CACHE = "kairo-v5";
 const SHELL = ["/", "/app.js", "/style.css", "/manifest.json", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {

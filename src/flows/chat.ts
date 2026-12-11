@@ -1,7 +1,7 @@
 import { Gemini } from "../ai/gemini";
 import type { Content, ModeloIA } from "../ai/model";
 import { tools, toolsPorNome, type Ctx } from "../tools";
-import { agora, agoraIso, somarDias } from "../time";
+import { agora, agoraIso, formatarDueLocal, somarDias } from "../time";
 import { Todoist } from "../todoist";
 import type { Env } from "../types";
 
@@ -62,7 +62,7 @@ export async function montarContexto(env: Env, todoist: Todoist): Promise<string
   let prazos: unknown = "indisponivel";
   try {
     const ts = await todoist.listarTarefas("overdue | 7 days | @semana");
-    semana = ts.map((t) => ({ id: t.id, c: t.content, due: t.due?.date, rec: t.due?.is_recurring ?? false, dur: t.duration?.amount ?? null, deadline: t.deadline?.date, labels: t.labels, adiada: t.postponed_count ?? 0 }));
+    semana = ts.map((t) => ({ id: t.id, c: t.content, due: formatarDueLocal(t.due?.date), rec: t.due?.is_recurring ?? false, dur: t.duration?.amount ?? null, deadline: t.deadline?.date, labels: t.labels, adiada: t.postponed_count ?? 0 }));
   } catch (e) {
     semana = `erro: ${(e as Error).message}`;
   }
@@ -108,7 +108,7 @@ export async function rodarLoop(modelo: ModeloIA, ctx: Ctx, system: string, cont
   return "Atingi o limite de passos nesta rodada. Veja o que ja foi feito e me peca para continuar.";
 }
 
-export async function chat(env: Env, input: ChatInput): Promise<{ resposta: string; batch_id: string }> {
+export async function chat(env: Env, input: ChatInput): Promise<{ resposta: string; batch_id: string; alteracoes: number }> {
   const todoist = new Todoist(env.TODOIST_TOKEN);
   const modelo = new Gemini(env.GEMINI_API_KEY, env.GEMINI_MODEL);
   const ctx: Ctx = { db: env.DB, todoist, batchId: crypto.randomUUID() };
@@ -147,5 +147,8 @@ export async function chat(env: Env, input: ChatInput): Promise<{ resposta: stri
     env.DB.prepare("INSERT INTO messages (role, conteudo, criado_em) VALUES ('user', ?, ?)").bind(userTxt, t),
     env.DB.prepare("INSERT INTO messages (role, conteudo, criado_em) VALUES ('assistant', ?, ?)").bind(resposta, t),
   ]);
-  return { resposta, batch_id: ctx.batchId };
+  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM changes WHERE batch_id=? AND revertido=0")
+    .bind(ctx.batchId)
+    .first<{ n: number }>();
+  return { resposta, batch_id: ctx.batchId, alteracoes: cnt?.n ?? 0 };
 }
