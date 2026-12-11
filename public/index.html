@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <title>Kairo</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Kairo</h1>
+    <label class="voz"><input type="checkbox" id="falar"> resposta falada</label>
+    <button id="sair" title="Trocar token">⚙</button>
+  </header>
+
+  <section id="top3" hidden>
+    <h2>Top 3 de hoje</h2>
+    <ul id="top3-lista"></ul>
+  </section>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <form id="form">
+    <input id="texto" type="text" placeholder="Fale com o Kairo…" autocomplete="off">
+    <button type="button" id="mic" title="Gravar áudio">🎤</button>
+    <button type="submit" id="enviar">➤</button>
+  </form>
+
+  <div id="gravar-overlay" hidden>
+    <button id="gravar-grande">🎤<span>Toque para falar</span></button>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

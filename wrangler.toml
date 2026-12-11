@@ -1,0 +1,26 @@
+name = "kairo"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.6-flash"
+APP_URL = "https://kairo.gabe-kairo.workers.dev"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# /api/* sempre cai no Worker
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kairo"
+database_id = "e00b0bb5-fe29-4c50-9dca-d9c8ea65e24e"
+
+# Crons em UTC (Fortaleza = UTC-3). 21h local = 00h UTC do dia seguinte, entao seg-sex vira ter-sab.
+[triggers]
+crons = [
+  "0 14 * * 1-5",  # Briefing 11h (seg-sex)
+  "0 17 * * 1",    # Planejamento Semanal 14h (segunda)
+  "0 0 * * 2-6"    # Fechamento 21h (seg-sex)
+]

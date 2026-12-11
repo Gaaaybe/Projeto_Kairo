@@ -1,0 +1,17 @@
+{
+  "name": "kairo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:local": "wrangler d1 migrations apply kairo --local",
+    "db:remote": "wrangler d1 migrations apply kairo --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250910.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^4.0.0"
+  }
+}

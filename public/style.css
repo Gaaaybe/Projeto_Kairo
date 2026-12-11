@@ -1,0 +1,40 @@
+:root { --bg:#0f1115; --card:#181b22; --borda:#262a33; --txt:#e6e8ec; --mut:#8b93a1; --acc:#6c8cff; --rec:#ff5d5d; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; height: 100dvh;
+  background: var(--bg); color: var(--txt);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-top: env(safe-area-inset-top);
+}
+header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
+header h1 { font-size: 18px; margin: 0; flex: 1; }
+.voz { font-size: 13px; color: var(--mut); display: flex; align-items: center; gap: 6px; }
+#sair { background: none; border: 0; color: var(--mut); font-size: 18px; cursor: pointer; }
+
+#top3 { padding: 8px 14px; border-bottom: 1px solid var(--borda); background: var(--card); }
+#top3 h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--mut); margin: 0 0 4px; }
+#top3 ul { list-style: none; margin: 0; padding: 0; }
+#top3 li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+#top3 li.feita span { text-decoration: line-through; color: var(--mut); }
+#top3 input { width: 20px; height: 20px; accent-color: var(--acc); }
+.tag { font-size: 11px; color: var(--acc); }
+
+#chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+.msg.user { align-self: flex-end; background: var(--acc); color: #fff; border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--borda); border-bottom-left-radius: 4px; }
+.msg.erro { align-self: center; color: var(--rec); background: none; font-size: 14px; }
+.msg.pensando { color: var(--mut); font-style: italic; }
+
+#form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--borda); }
+#texto { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 22px; border: 1px solid var(--borda); background: var(--card); color: var(--txt); font-size: 16px; }
+#form button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--card); color: var(--txt); font-size: 18px; cursor: pointer; border: 1px solid var(--borda); }
+#enviar { background: var(--acc) !important; border-color: var(--acc) !important; color: #fff !important; }
+#mic.gravando { background: var(--rec); border-color: var(--rec); animation: pulso 1s infinite; }
+@keyframes pulso { 50% { opacity: .55; } }
+
+#gravar-overlay { position: fixed; inset: 0; background: rgba(15,17,21,.96); display: flex; align-items: center; justify-content: center; z-index: 10; }
+#gravar-overlay[hidden] { display: none; }
+#gravar-grande { width: 70vmin; height: 70vmin; max-width: 320px; max-height: 320px; border-radius: 50%; border: 0; background: var(--acc); color: #fff; font-size: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#gravar-grande span { font-size: 18px; }
